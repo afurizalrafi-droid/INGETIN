@@ -1,0 +1,36 @@
+{
+  "name": "ingetin-mobile",
+  "version": "0.3.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.18",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "expo": "~58.1.1",
+    "expo-auth-session": "~58.0.20",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
+    "expo-linking": "~58.0.17",
+    "expo-notifications": "~58.1.11",
+    "expo-router": "~58.0.34",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.5",
+    "expo-web-browser": "~58.1.0",
+    "react": "^19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "^0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

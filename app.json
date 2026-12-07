@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "INGETIN",
+    "slug": "ingetin-mobile",
+    "scheme": "ingetin",
+    "version": "0.3.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-status-bar",
+      "@react-native-community/datetimepicker",
+      "expo-notifications",
+      "expo-web-browser"
+    ],
+    "android": {
+      "package": "com.rafi.ingetin",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F3EC"
+      }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "83bc0485-ae4e-47bd-bca0-ee50a7fb37e6"
+      }
+    }
+  }
+}
