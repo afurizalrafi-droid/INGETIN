@@ -1,19 +1,16 @@
 import { useState } from "react";
-import * as WebBrowser from "expo-web-browser";
 import {
   Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { supabase } from "../utils/supabase";
-
-WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthScreen() {
   const [isRegister, setIsRegister] = useState(false);
@@ -22,7 +19,6 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  
   async function handleAuth() {
     if (!email.trim() || !password) {
       Alert.alert("Data belum lengkap", "Isi email dan password.");
@@ -75,61 +71,27 @@ export default function AuthScreen() {
     }
   }
 
-  async function handleGoogleAuth() {
+  async function handleGuestAuth() {
     try {
       setLoading(true);
 
-      const redirectTo = "ingetin://google-auth";
-
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
+      const { error } = await supabase.auth.signInAnonymously({
         options: {
-          redirectTo,
-          skipBrowserRedirect: true,
-          queryParams: { prompt: "select_account" },
+          data: {
+            display_name: `Tamu_${Math.floor(1000 + Math.random() * 9000)}`,
+            is_guest: true,
+          },
         },
       });
 
       if (error) throw error;
-      if (!data.url) throw new Error("URL Google Login tidak ditemukan.");
-
-      const result = await WebBrowser.openAuthSessionAsync(
-        data.url,
-        redirectTo
-      );
-
-      if (result.type !== "success") return;
-
-      const callbackUrl = new URL(result.url);
-      const code = callbackUrl.searchParams.get("code");
-
-      if (code) {
-        const { error: sessionError } =
-          await supabase.auth.exchangeCodeForSession(code);
-        if (sessionError) throw sessionError;
-      } else {
-        const params = new URLSearchParams(callbackUrl.hash.substring(1));
-        const access_token = params.get("access_token");
-        const refresh_token = params.get("refresh_token");
-
-        if (!access_token || !refresh_token) {
-          throw new Error("Token login Google tidak ditemukan.");
-        }
-
-        const { error: sessionError } = await supabase.auth.setSession({
-          access_token,
-          refresh_token,
-        });
-
-        if (sessionError) throw sessionError;
-      }
     } catch (error: any) {
-      Alert.alert("Google Login Gagal", error.message);
+      console.log("GUEST AUTH ERROR:", error);
+      Alert.alert("Gagal Masuk Guest", error.message || "Terjadi kesalahan.");
     } finally {
       setLoading(false);
     }
   }
-
 
   return (
     <SafeAreaView style={s.safe}>
@@ -192,15 +154,17 @@ export default function AuthScreen() {
                   : "Masuk"}
             </Text>
           </Pressable>
+
           <Pressable
-  onPress={handleGoogleAuth}
-  disabled={loading}
-  style={[s.googleButton, loading && { opacity: 0.6 }]}
->
-  <Text style={s.googleButtonText}>
-    Lanjutkan dengan Google
-  </Text>
-</Pressable>
+            onPress={handleGuestAuth}
+            disabled={loading}
+            style={[s.guestButton, loading && { opacity: 0.6 }]}
+          >
+            <Text style={s.guestButtonText}>
+              Lanjutkan sebagai Tamu (Guest)
+            </Text>
+          </Pressable>
+
           <Pressable
             onPress={() => setIsRegister(!isRegister)}
             style={s.switchButton}
@@ -218,19 +182,19 @@ export default function AuthScreen() {
 }
 
 const s = StyleSheet.create({
-    googleButton: {
-  backgroundColor: "#FFFFFF",
-  borderWidth: 1,
-  borderColor: "#DADDD7",
-  padding: 15,
-  borderRadius: 12,
-  alignItems: "center",
-  marginTop: 12,
-},
-googleButtonText: {
-  color: "#26352C",
-  fontWeight: "700",
-},
+  guestButton: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#DADDD7",
+    padding: 15,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 12,
+  },
+  guestButtonText: {
+    color: "#26352C",
+    fontWeight: "700",
+  },
   safe: {
     flex: 1,
     backgroundColor: "#F4F3EC",

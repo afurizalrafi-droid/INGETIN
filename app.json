@@ -6,7 +6,7 @@
     "version": "0.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    
     "plugins": [
       "expo-router",
       "expo-sqlite",

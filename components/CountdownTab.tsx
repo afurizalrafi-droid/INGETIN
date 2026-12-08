@@ -4,7 +4,7 @@ import {
   Alert, KeyboardAvoidingView, Modal, Platform, Pressable,
   StyleSheet, Text, TextInput, View,
 } from "react-native";
-import { useSQLiteContext } from "expo-sqlite";
+import { localDb as db } from "../utils/localDb";
 import { scheduleCountdownReminder, cancelCountdownReminder } from "../utils/notifications";
 
 export type Countdown = {
@@ -64,7 +64,7 @@ export default function CountdownTab({
 }: {
   onChanged?: () => void;
   isDark?: boolean;
-}) {  const db = useSQLiteContext();
+}) {
   const [items, setItems] = useState<Countdown[]>([]);
   const [now, setNow] = useState(new Date());
   const [open, setOpen] = useState(false);
