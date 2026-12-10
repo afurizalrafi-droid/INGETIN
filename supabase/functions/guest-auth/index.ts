@@ -88,7 +88,28 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (profileError || !profile?.username) {
-        return response({ error: "Profil belum siap. Coba beberapa saat lagi." }, 409);
+        console.error("guest-auth profile lookup failed:", {
+          authUserId: user.id,
+          isAnonymous: user.is_anonymous,
+          metadataUsername: user.user_metadata?.username ?? null,
+          profileError: profileError
+            ? {
+                code: profileError.code,
+                message: profileError.message,
+                details: profileError.details,
+                hint: profileError.hint,
+              }
+            : null,
+          profileFound: Boolean(profile),
+          profileUsername: profile?.username ?? null,
+        });
+        return response(
+          {
+            error: "Profil akun tidak ditemukan untuk sesi ini.",
+            code: profileError?.code ?? "PROFILE_NOT_FOUND",
+          },
+          409
+        );
       }
 
       const username = String(profile.username).toLowerCase();
