@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { supabase } from "../utils/supabase"; // sesuaikan path supabase kamu
+import { supabase } from "./supabase"; // sesuaikan path supabase kamu
 
 export type GuestCredentials = {
   email: string;
