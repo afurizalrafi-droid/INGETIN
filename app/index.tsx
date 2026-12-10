@@ -603,14 +603,15 @@ export default function HomeScreen() {
   const c = useMemo(() => buildPalette(theme, accent), [theme, accent]);
   const styles = useMemo(() => makeStyles(c), [c]);
 
-  const isGuestUser = Boolean(
-    session?.user?.is_anonymous ||
-      (session?.user?.email?.endsWith("@guest.ingetin.app") &&
-        session?.user?.user_metadata?.is_guest !== false) ||
-      session?.user?.user_metadata?.is_guest === true
-  );
   const isSecuredGuestAccount =
     session?.user?.user_metadata?.guest_account === true;
+  const isGuestUser = Boolean(
+    !isSecuredGuestAccount &&
+      (session?.user?.is_anonymous ||
+        (session?.user?.email?.endsWith("@guest.ingetin.app") &&
+          session?.user?.user_metadata?.is_guest !== false) ||
+        session?.user?.user_metadata?.is_guest === true)
+  );
 
   const [guestCredentials, setGuestCredentials] =
     useState<GuestCredentials | null>(null);
@@ -1537,6 +1538,7 @@ export default function HomeScreen() {
     }
     try {
       setSavingGuestPassword(true);
+      await loadOwnProfileUsername();
       const { data, error } = await supabase.functions.invoke("guest-auth", {
         body: { action: "set_password", password: guestPasswordInput },
       });
