@@ -5416,7 +5416,7 @@ export default function HomeScreen() {
                         Amankan Akun Tamu
                       </Text>
                       <Text style={{ color: c.muted, fontSize: 11, lineHeight: 16 }}>
-                        Buat password agar akun ini bisa dibuka kembali dengan username. Simpan password dengan aman.
+                        Buat password agar akun ini bisa dibuka kembali dengan username. Akun tamu tidak memiliki email pemulihan, jadi simpan password dengan aman.
                       </Text>
                       <TextInput
                         value={guestPasswordInput}
