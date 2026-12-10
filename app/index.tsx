@@ -604,9 +604,10 @@ export default function HomeScreen() {
   const styles = useMemo(() => makeStyles(c), [c]);
 
   const isGuestUser = Boolean(
-    session?.user?.is_anonymous ||
-      session?.user?.email?.endsWith("@guest.ingetin.app") ||
-      session?.user?.user_metadata?.is_guest
+    (session?.user?.is_anonymous && !session?.user?.email) ||
+      (session?.user?.email?.endsWith("@guest.ingetin.app") &&
+        session?.user?.user_metadata?.is_guest !== false) ||
+      session?.user?.user_metadata?.is_guest === true
   );
 
   const [guestCredentials, setGuestCredentials] =
@@ -658,6 +659,9 @@ export default function HomeScreen() {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [accountModalVisible, setAccountModalVisible] = useState(false);
+  const [guestPasswordInput, setGuestPasswordInput] = useState("");
+  const [guestPasswordConfirm, setGuestPasswordConfirm] = useState("");
+  const [savingGuestPassword, setSavingGuestPassword] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
@@ -1511,6 +1515,45 @@ export default function HomeScreen() {
         },
       ]
     );
+  }
+
+  async function handleSaveGuestPassword() {
+    if (!currentUserId || savingGuestPassword) return;
+    if (guestPasswordInput.length < 8) {
+      Alert.alert("Password terlalu pendek", "Gunakan minimal 8 karakter.");
+      return;
+    }
+    if (guestPasswordInput !== guestPasswordConfirm) {
+      Alert.alert("Password tidak cocok", "Ulangi password dengan benar.");
+      return;
+    }
+    try {
+      setSavingGuestPassword(true);
+      const { data, error } = await supabase.functions.invoke("guest-auth", {
+        body: { action: "set_password", password: guestPasswordInput },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Gagal mengamankan akun.");
+
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+
+      setGuestPasswordInput("");
+      setGuestPasswordConfirm("");
+      setAccountModalVisible(false);
+      Alert.alert(
+        "Akun berhasil diamankan",
+        `Sekarang kamu bisa login kembali menggunakan username @${activeUsername} dan password yang dibuat.`
+      );
+    } catch (err: any) {
+      console.error("handleSaveGuestPassword:", err);
+      Alert.alert(
+        "Gagal mengamankan akun",
+        err?.message || "Periksa koneksi dan konfigurasi backend."
+      );
+    } finally {
+      setSavingGuestPassword(false);
+    }
   }
 
   async function executeDeleteAccount() {
@@ -5341,6 +5384,54 @@ export default function HomeScreen() {
                   <Text style={[styles.note, { marginBottom: 16 }]}>
                     {activeUsername !== "-" ? `@${activeUsername}` : userName}
                   </Text>
+                  {isGuestUser && (
+                    <View
+                      style={{
+                        backgroundColor: c.input,
+                        borderRadius: 12,
+                        padding: 12,
+                        marginBottom: 12,
+                        gap: 8,
+                      }}
+                    >
+                      <Text style={{ color: c.text, fontWeight: "800", fontSize: 13 }}>
+                        Amankan Akun Tamu
+                      </Text>
+                      <Text style={{ color: c.muted, fontSize: 11, lineHeight: 16 }}>
+                        Buat password agar akun ini bisa dibuka kembali dengan username. Simpan password dengan aman.
+                      </Text>
+                      <TextInput
+                        value={guestPasswordInput}
+                        onChangeText={setGuestPasswordInput}
+                        placeholder="Password baru (min. 8 karakter)"
+                        placeholderTextColor={c.muted}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        style={[styles.input, { marginBottom: 0 }]}
+                      />
+                      <TextInput
+                        value={guestPasswordConfirm}
+                        onChangeText={setGuestPasswordConfirm}
+                        placeholder="Ulangi password"
+                        placeholderTextColor={c.muted}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        style={[styles.input, { marginBottom: 0 }]}
+                      />
+                      <Pressable
+                        onPress={handleSaveGuestPassword}
+                        disabled={savingGuestPassword}
+                        style={[
+                          styles.primaryButton,
+                          { opacity: savingGuestPassword ? 0.6 : 1 },
+                        ]}
+                      >
+                        <Text style={styles.primaryButtonText}>
+                          {savingGuestPassword ? "Menyimpan..." : "Simpan Password"}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
                   <Pressable
                     onPress={() => {
                       setAccountModalVisible(false);
