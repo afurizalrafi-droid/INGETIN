@@ -1,6 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
 import { supabase } from "./supabase"; // sesuaikan path supabase kamu
 
 export type GuestCredentials = {
@@ -12,39 +10,20 @@ const GUEST_EMAIL_KEY = "ingetin_guest_email";
 const GUEST_PASSWORD_KEY = "ingetin_guest_password";
 
 export async function saveGuestCredentials(creds: GuestCredentials) {
-  if (Platform.OS === "web") {
-    await AsyncStorage.setItem(GUEST_EMAIL_KEY, creds.email);
-    await AsyncStorage.setItem(GUEST_PASSWORD_KEY, creds.password);
-  } else {
-    await SecureStore.setItemAsync(GUEST_EMAIL_KEY, creds.email);
-    await SecureStore.setItemAsync(GUEST_PASSWORD_KEY, creds.password);
-  }
+  await AsyncStorage.setItem(GUEST_EMAIL_KEY, creds.email);
+  await AsyncStorage.setItem(GUEST_PASSWORD_KEY, creds.password);
 }
 
 export async function getSavedGuestCredentials(): Promise<GuestCredentials | null> {
-  const email =
-    Platform.OS === "web"
-      ? await AsyncStorage.getItem(GUEST_EMAIL_KEY)
-      : await SecureStore.getItemAsync(GUEST_EMAIL_KEY);
-  const password =
-    Platform.OS === "web"
-      ? await AsyncStorage.getItem(GUEST_PASSWORD_KEY)
-      : await SecureStore.getItemAsync(GUEST_PASSWORD_KEY);
+  const email = await AsyncStorage.getItem(GUEST_EMAIL_KEY);
+  const password = await AsyncStorage.getItem(GUEST_PASSWORD_KEY);
 
-  if (email && password) {
-    return { email, password };
-  }
-  return null;
+  return email && password ? { email, password } : null;
 }
 
 export async function clearGuestCredentials() {
-  if (Platform.OS === "web") {
-    await AsyncStorage.removeItem(GUEST_EMAIL_KEY);
-    await AsyncStorage.removeItem(GUEST_PASSWORD_KEY);
-  } else {
-    await SecureStore.deleteItemAsync(GUEST_EMAIL_KEY);
-    await SecureStore.deleteItemAsync(GUEST_PASSWORD_KEY);
-  }
+  await AsyncStorage.removeItem(GUEST_EMAIL_KEY);
+  await AsyncStorage.removeItem(GUEST_PASSWORD_KEY);
 }
 
 export async function loginAsAutoGuest(): Promise<{
