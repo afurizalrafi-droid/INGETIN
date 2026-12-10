@@ -604,11 +604,13 @@ export default function HomeScreen() {
   const styles = useMemo(() => makeStyles(c), [c]);
 
   const isGuestUser = Boolean(
-    (session?.user?.is_anonymous && !session?.user?.email) ||
+    session?.user?.is_anonymous ||
       (session?.user?.email?.endsWith("@guest.ingetin.app") &&
         session?.user?.user_metadata?.is_guest !== false) ||
       session?.user?.user_metadata?.is_guest === true
   );
+  const isSecuredGuestAccount =
+    session?.user?.user_metadata?.guest_account === true;
 
   const [guestCredentials, setGuestCredentials] =
     useState<GuestCredentials | null>(null);
@@ -1506,8 +1508,10 @@ export default function HomeScreen() {
     Alert.alert(
       "Keluar Akun?",
       isGuestUser
-        ? "Pastikan kamu sudah menyalin Email & Password tamu jika ingin login kembali ke akun ini."
-        : "Kamu harus login kembali untuk masuk ke akun ini.",
+        ? "Akun tamu belum diamankan. Buat password terlebih dahulu sebelum logout agar akun ini bisa digunakan kembali."
+        : isSecuredGuestAccount
+          ? `Login kembali menggunakan username @${activeUsername} dan password akunmu.`
+          : "Kamu harus login kembali untuk masuk ke akun ini.",
       [
         { text: "Batal", style: "cancel" },
         {
@@ -5292,8 +5296,10 @@ export default function HomeScreen() {
                   </Text>
                   <Text style={[styles.note, { marginBottom: 18 }]}>
                     {isGuestUser
-                      ? "Pastikan kamu sudah menyalin Email & Password tamu jika ingin login kembali ke akun ini."
-                      : "Kamu harus login kembali untuk masuk ke akun ini."}
+                      ? "Akun tamu belum diamankan. Buat password terlebih dahulu sebelum logout agar akun ini bisa digunakan kembali."
+                      : isSecuredGuestAccount
+                        ? `Login kembali menggunakan username @${activeUsername} dan password akunmu.`
+                        : "Kamu harus login kembali untuk masuk ke akun ini."}
                   </Text>
                   <View
                     style={{
