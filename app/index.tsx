@@ -744,7 +744,13 @@ export default function HomeScreen() {
         console.error("Sync profile error:", syncError);
       }
     }
-  }, [currentUserId, customDisplayName, emailPrefix, googleFullName]);
+  }, [
+    currentUserId,
+    customDisplayName,
+    emailPrefix,
+    googleFullName,
+    session?.user?.user_metadata?.username,
+  ]);
 
   useEffect(() => {
     loadOwnProfileUsername();
