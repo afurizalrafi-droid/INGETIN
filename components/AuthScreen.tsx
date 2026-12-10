@@ -143,7 +143,7 @@ export default function AuthScreen() {
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder="Email atau Username"
+            placeholder="Email atau Username Tamu"
             placeholderTextColor="#7E887D"
             style={s.input}
             keyboardType="default"
