@@ -56,8 +56,24 @@ export default function AuthScreen() {
           );
         }
       } else {
+        const identifier = email.trim().toLowerCase();
+        let loginEmail = identifier;
+
+        if (!identifier.includes("@")) {
+          const { data: resolved, error: resolveError } =
+            await supabase.functions.invoke("guest-auth", {
+              body: { action: "resolve_username", username: identifier },
+            });
+
+          if (resolveError) throw resolveError;
+          if (!resolved?.email) {
+            throw new Error("Username atau password salah.");
+          }
+          loginEmail = resolved.email;
+        }
+
         const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: loginEmail,
           password,
         });
 
@@ -75,10 +91,13 @@ export default function AuthScreen() {
     try {
       setLoading(true);
 
+      const guestNumber = Math.floor(1000 + Math.random() * 9000);
+      const guestUsername = `tamu_${guestNumber}`;
       const { error } = await supabase.auth.signInAnonymously({
         options: {
           data: {
-            display_name: `Tamu_${Math.floor(1000 + Math.random() * 9000)}`,
+            display_name: `Tamu_${guestNumber}`,
+            username: guestUsername,
             is_guest: true,
           },
         },
@@ -124,10 +143,10 @@ export default function AuthScreen() {
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder="Email"
+            placeholder="Email atau Username"
             placeholderTextColor="#7E887D"
             style={s.input}
-            keyboardType="email-address"
+            keyboardType="default"
             autoCapitalize="none"
             autoCorrect={false}
           />
