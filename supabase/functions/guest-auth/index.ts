@@ -77,8 +77,9 @@ Deno.serve(async (req) => {
         return response({ error: "Password harus 8–128 karakter." }, 400);
       }
 
-      const isGuest = user.is_anonymous || user.user_metadata?.is_guest === true;
-      if (!isGuest) return response({ error: "Fitur ini hanya untuk akun tamu." }, 403);
+      if (!user.is_anonymous) {
+        return response({ error: "Fitur ini hanya untuk akun tamu yang belum diamankan." }, 403);
+      }
 
       const { data: profile, error: profileError } = await admin
         .from("profiles")
