@@ -697,8 +697,12 @@ export default function HomeScreen() {
     setAvatarUrl(data?.avatar_url ?? null);
 
     const defaultUsername = currentUserId.slice(0, 8).toLowerCase();
+    const metadataUsername = String(session?.user?.user_metadata?.username || "")
+      .trim()
+      .toLowerCase();
     const resolvedUsername =
       data?.username ||
+      metadataUsername ||
       (data?.friend_code ? String(data.friend_code).toLowerCase() : null) ||
       defaultUsername;
 
